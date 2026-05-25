@@ -28,7 +28,6 @@ import (
 
 	"github.com/ProtonMail/go-proton-api"
 	"github.com/fxamacker/cbor/v2"
-	"github.com/keys-pub/go-libfido2"
 )
 
 var ErrAssertionCancelled = errors.New("FIDO assertion cancelled")
@@ -38,27 +37,6 @@ const (
 	touchNotificationDelay = 500 * time.Millisecond
 )
 
-func getFidoDevice() (fido2Device *libfido2.Device, err error) {
-	locs, err := libfido2.DeviceLocations()
-	if err != nil {
-		return nil, fmt.Errorf("could not find security key device location: %w", err)
-	}
-
-	if len(locs) == 0 {
-		return nil, errors.New("no device found")
-	}
-
-	if len(locs) > 1 {
-		return nil, errors.New("multiple security keys detected, please disconnect all but one device and try again")
-	}
-
-	fido2Device, err = libfido2.NewDevice(locs[0].Path)
-	if err != nil {
-		return nil, fmt.Errorf("cannot open security key: %w", err)
-	}
-
-	return fido2Device, nil
-}
 
 func deviceHasOption(dev *libfido2.Device, name string) (bool, error) {
 	info, err := dev.Info()
