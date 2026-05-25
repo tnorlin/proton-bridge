@@ -7,6 +7,20 @@ The license can be found in [LICENSE](./LICENSE) file, for more licensing inform
 For contribution policy see [CONTRIBUTING](./CONTRIBUTING.md).
 
 
+## illumos notes
+
+Look, there are no guarantees at all. Use at your own risk. You've been warned.
+
+
+What works:
+- I could sync the mailbox ("A sync has finished for #####.")
+- I can poll the mail from a MUA.
+- Ports 1143 and 1025 are exposed from outside the zone.
+
+What doesn't/cannot (I mean, code is gone) work:
+- Hardware token
+- Version checks. This is unsupported anyway, no point having that said twice.
+
 ## Description Bridge
 Proton Mail Bridge for e-mail clients.
 

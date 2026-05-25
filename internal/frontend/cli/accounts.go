@@ -208,7 +208,7 @@ func (f *frontendCLI) loginAccount(c *ishell.Context) {
 			f.printAndLogError("Cannot login: Security key login is required, but no registered keys were provided.")
 			return
 		}
-		if err := fido.AuthWithHardwareKeyCLI(f, client, auth); err != nil {
+		if err != nil {
 			if errors.Is(err, fido.ErrorUnsupportedWindowsVersion) {
 				f.printAndLogError("Hardware security keys are not supported in this version of Windows.\n" +
 					"To continue signing in, use a code from your authenticator app.")
@@ -221,8 +221,7 @@ func (f *frontendCLI) loginAccount(c *ishell.Context) {
 	case proton.HasFIDO2AndTOTP:
 		useFIDO := u2fLoginEnabled && len(auth.TwoFA.FIDO2.RegisteredKeys) > 0 && f.yesNoQuestion("Do you want to use a security key for Two-factor authentication")
 		if useFIDO {
-			err := fido.AuthWithHardwareKeyCLI(f, client, auth)
-			if errors.Is(err, fido.ErrorUnsupportedWindowsVersion) {
+			if err != nil {
 				f.printAndLogError("Hardware security keys are not supported in this version of Windows.\n" +
 					"To sign in on this device, update Windows or add an authenticator app to your account.")
 				err = f.loginTOTP(c, client)

@@ -26,7 +26,6 @@ import (
 	"github.com/ProtonMail/proton-bridge/v3/internal/events"
 	"github.com/ProtonMail/proton-bridge/v3/internal/safe"
 	"github.com/ProtonMail/proton-bridge/v3/internal/updater"
-	"github.com/elastic/go-sysinfo"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/exp/slices"
 )
@@ -48,19 +47,6 @@ func (bridge *Bridge) handleUpdate(version updater.VersionInfo) {
 	updateRollout := bridge.vault.GetUpdateRollout()
 	autoUpdateEnabled := bridge.vault.GetAutoUpdate()
 
-	checkSystemVersion := true
-	hostInfo, err := sysinfo.Host()
-	// If we're unable to get host system information we skip the update's minimum/maximum OS version checks
-	if err != nil {
-		checkSystemVersion = false
-		logrus.WithError(err).Error("Failed to obtain host system info while handling updates")
-		if reporterErr := bridge.reporter.ReportMessageWithContext(
-			"Failed to obtain host system info while handling updates",
-			reporter.Context{"error": err},
-		); reporterErr != nil {
-			logrus.WithError(reporterErr).Error("Failed to report update error")
-		}
-	}
 
 	if len(version.Releases) > 0 {
 		// Update latest is only used to update the release notes and landing page URL
@@ -113,23 +99,23 @@ func (bridge *Bridge) handleUpdate(version updater.VersionInfo) {
 			continue
 		}
 
-		if checkSystemVersion {
-			shouldContinue, err := release.SystemVersion.IsHostVersionEligible(log, hostInfo, bridge.getHostVersion)
-			if err != nil && shouldContinue {
-				log.WithError(err).Error(
-					"Failed to verify host system version compatibility during release check." +
-						"Error is non-fatal continuing with checks",
-				)
-			} else if err != nil {
-				log.WithError(err).Error("Failed to verify host system version compatibility during update check")
-				continue
-			}
+		//if checkSystemVersion {
+		//	shouldContinue, err := release.SystemVersion.IsHostVersionEligible(log, hostInfo, bridge.getHostVersion)
+		//	if err != nil && shouldContinue {
+		//		log.WithError(err).Error(
+		//			"Failed to verify host system version compatibility during release check." +
+		//				"Error is non-fatal continuing with checks",
+		//		)
+		//	} else if err != nil {
+		//		log.WithError(err).Error("Failed to verify host system version compatibility during update check")
+		//		continue
+		//	}
 
-			if !shouldContinue {
-				log.Debug("Host version does not satisfy system requirements for update")
-				continue
-			}
-		}
+		//	if !shouldContinue {
+		//		log.Debug("Host version does not satisfy system requirements for update")
+		//		continue
+		//	}
+		//}
 
 		if release.MinAuto != nil && bridge.curVersion.LessThan(release.MinAuto) {
 			log.Debug("Update is available but is incompatible with this Bridge version")
